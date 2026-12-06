@@ -43,7 +43,7 @@ export default function Home() {
     <nav className="nav wrap">
       <a className="wordmark" href="#top">MK<span>°</span></a>
       <div className="navlinks"><a href="#work">WORK</a><a href="#about">ABOUT</a><a href="#toolkit">TOOLKIT</a><button onClick={()=>setTheme(theme==="paper"?"ink":"paper")}>{theme==="paper"?"INK MODE":"PAPER MODE"}</button></div>
-      <a className="nav-resume" href={`mailto:${email}?subject=Resume%20request`}>RESUME ↗</a>
+      <a href="/Resume.pdf" target="_blank" rel="noopener noreferrer"> RESUME ↗</a>
     </nav>
 
     <header className="hero wrap">
