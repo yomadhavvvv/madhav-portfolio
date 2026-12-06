@@ -2,20 +2,16 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Madhav Kumar — AI & Backend Engineer",
-  description: "Madhav Kumar is a computer science student building intelligent systems, AI-powered products and reliable backend software.",
-  metadataBase: new URL("https://example.com"),
+  title: "Madhav Kumar — Software Engineering / Data Science",
+  description: "Madhav Kumar builds software, explores how systems work, and turns complex problems into usable solutions.",
+  metadataBase: new URL("https://madhav-portfolio-zxck.vercel.app"),
   openGraph: {
-    title: "Madhav Kumar — AI & Backend Engineer",
-    description: "Building intelligent systems & thoughtful software.",
+    title: "Madhav Kumar — Software Engineering / Data Science",
+    description: "Software engineering, AI systems and thoughtful backend software.",
     type: "website"
   }
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return (
-    <html lang="en">
-      <body>{children}</body>
-    </html>
-  );
+  return <html lang="en"><body>{children}</body></html>;
 }

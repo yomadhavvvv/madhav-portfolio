@@ -1,135 +1,108 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { projects } from "./projects-data";
 
-const projects = [
-  { number:"01", name:"AI Career Agent", type:"LLM AGENTS · BACKEND", description:"A tool-calling career assistant that parses resumes, searches opportunities, identifies skill gaps and drafts tailored cover letters. Built around structured outputs and persistent conversational memory.", stack:["Python","FastAPI","PostgreSQL","pgvector","Pydantic"], metric:"98% schema-valid outputs across 100 test prompts", mark:"AG", detail:"A multi-tool agent workflow with structured response validation and persistent memory to make career assistance useful across sessions." },
-  { number:"02", name:"Job Matching & Ranking Engine", type:"RECOMMENDATION · SEARCH", description:"A two-stage recommendation system that retrieves jobs using embedding similarity, then reranks them with skill, location and experience signals. Personalization uses saves and dismissals.", stack:["Python","Embeddings","pgvector","FastAPI","scikit-learn"], metric:"Recall@10 improved from 0.52 to 0.81", mark:"JR", detail:"The retrieval stage narrows the candidate set; a ranking stage then uses additional relevance signals to improve recommendation order." },
-  { number:"03", name:"Semantic Job Search Platform", type:"INFORMATION RETRIEVAL · DATA", description:"Hybrid BM25 and vector search across a continuously updated jobs index, with scheduled ingestion, deduplication and incremental embedding updates.", stack:["Python","PostgreSQL","pgvector","Celery","Docker"], metric:"10,000+ job postings indexed", mark:"SJ", detail:"Combines lexical matching with semantic similarity so searches account for exact terms and the meaning behind a query." },
-  { number:"04", name:"Multi-Document PDF RAG", type:"GENERATIVE AI · RAG", description:"A document question-answering application that uses page-aware chunking, vector retrieval and evidence-grounded answers with exact page-level citations.", stack:["Python","Streamlit","ChromaDB","Sentence Transformers"], metric:"Page-level source citations", mark:"PDF", detail:"The retrieval and response flow keeps answers connected to source material through page-level references." },
-  { number:"05", name:"Explainable Fraud Detection", type:"MACHINE LEARNING", description:"A fraud classification pipeline designed for severe class imbalance, comparing models and thresholds while using SHAP to explain individual flagged transactions.", stack:["Python","XGBoost","SHAP","scikit-learn","Streamlit"], metric:"Interpretable transaction-level predictions", mark:"FD", detail:"Model explanations show which input features contributed to an individual prediction, rather than presenting a score alone." },
-  { number:"06", name:"DSA Revision Scheduler", type:"FULL-STACK · PRODUCTIVITY", description:"A full-stack learning tool that schedules solved problems using an SM2-based spaced-repetition algorithm and provides a daily revision queue with topic analytics.", stack:["React","FastAPI","PostgreSQL","JWT"], metric:"Daily revision queue & weak-area analytics", mark:"DSA", detail:"The scheduler turns completed practice into future review sessions and surfaces topics that may need more attention." }
+const email = "madhavsingh1458@gmail.com";
+const groups = [
+  ["01","Languages","Python","TypeScript","JavaScript","SQL","Java","C / C++"],
+  ["02","Backend & systems","FastAPI","REST APIs","Pydantic","Celery","JWT","Docker"],
+  ["03","AI & retrieval","LLM Agents","RAG","Embeddings","pgvector","BM25","Reranking","LLM Evaluation"],
+  ["04","Data & engineering","PostgreSQL","scikit-learn","Git","GitHub Actions","pytest","Linux"]
 ];
-
-const skills = [
-  ["AI & LLMs","LLM Agents","Function Calling","RAG","Embeddings","Semantic Search","Prompt Engineering","LLM Evaluation"],
-  ["Backend","Python","FastAPI","REST APIs","Pydantic","Celery","JWT Authentication","Error Handling"],
-  ["Data & Search","PostgreSQL","SQL","pgvector","BM25","Retrieval & Reranking","scikit-learn"],
-  ["Engineering","TypeScript","JavaScript","React","Docker","Git","GitHub Actions","pytest","Linux"]
-];
-const EMAIL = "madhavsingh1458@gmail.com";
 
 export default function Home() {
-  const [activeProject, setActiveProject] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
-  const [progress, setProgress] = useState(0);
-
+  const [theme,setTheme] = useState<"paper"|"ink">("paper");
+  const [palette,setPalette] = useState(false);
+  const [query,setQuery] = useState("");
+  const [copied,setCopied] = useState(false);
   useEffect(() => {
-    const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(max > 0 ? window.scrollY / max * 100 : 0);
+    document.documentElement.dataset.theme = theme;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPalette(v=>!v); }
+      if (e.key === "Escape") setPalette(false);
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12 });
-    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
-    return () => { window.removeEventListener("scroll", onScroll); observer.disconnect(); };
-  }, []);
-
-  async function copyEmail() {
-    try {
-      await navigator.clipboard.writeText(EMAIL);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      window.location.href = `mailto:${EMAIL}`;
-    }
+    window.addEventListener("keydown",onKey);
+    return ()=>window.removeEventListener("keydown",onKey);
+  },[theme]);
+  const commands = useMemo(()=>[
+    {label:"Selected work",href:"#work",meta:"Navigate"},
+    {label:"About Madhav",href:"#about",meta:"Navigate"},
+    {label:"Engineering toolkit",href:"#toolkit",meta:"Navigate"},
+    {label:"Contact",href:"#contact",meta:"Navigate"},
+    {label:"ClinicaRAG case study",href:"/projects/clinicarag",meta:"Project"},
+    {label:"GitHub profile",href:"https://github.com/yomadhavvvv",meta:"External"},
+    {label:"LinkedIn profile",href:"https://www.linkedin.com/in/madhav-kumar-b163a8316",meta:"External"}
+  ].filter(x=>x.label.toLowerCase().includes(query.toLowerCase())),[query]);
+  async function copyEmail(){
+    try { await navigator.clipboard.writeText(email); setCopied(true); window.setTimeout(()=>setCopied(false),1600); }
+    catch { window.location.href=`mailto:${email}`; }
   }
-
-  return <main id="top">
-    <div className="scroll-progress" style={{ width:`${progress}%` }} />
-    <nav className="nav">
-      <a className="brand" href="#top">MK<span>.</span></a>
-      <div className="nav-links"><a href="#about">About</a><a href="#work">Selected work</a><a href="#skills">Capabilities</a><a href="#contact">Contact</a></div>
-      <a className="nav-cta" href={`mailto:${EMAIL}`}>Let&apos;s talk <span>↗</span></a>
+  return <main className="site" id="top">
+    <div className="topline"/>
+    <nav className="nav wrap">
+      <a className="wordmark" href="#top">MK<span>°</span></a>
+      <div className="navlinks"><a href="#work">WORK</a><a href="#about">ABOUT</a><a href="#toolkit">TOOLKIT</a><button onClick={()=>setTheme(theme==="paper"?"ink":"paper")}>{theme==="paper"?"INK MODE":"PAPER MODE"}</button></div>
+      <a className="nav-resume" href={`mailto:${email}?subject=Resume%20request`}>RESUME ↗</a>
     </nav>
 
-    <section className="hero shell" id="home">
-      <div className="hero-topline"><span className="eyebrow"><i className="status-dot" /> AVAILABLE FOR OPPORTUNITIES</span><span className="eyebrow">BENGALURU, INDIA · 2027</span></div>
-      <div className="hero-grid">
-        <div className="hero-content">
-          <p className="hero-kicker">AI / BACKEND ENGINEERING</p>
-          <h1>Building<br/>intelligent<br/>systems<span className="lime">.</span></h1>
-          <p className="hero-copy">I&apos;m Madhav — a computer science student focused on AI engineering, backend systems and turning complex ideas into useful software.</p>
-          <div className="hero-actions">
-            <a className="button button-lime" href="#work">Explore selected work <span>↘</span></a>
-            <a className="text-link" href="https://github.com/yomadhavvvv" target="_blank" rel="noreferrer">GitHub ↗</a>
-            <a className="text-link" href="/Madhav-Kumar-Resume.pdf" target="_blank" rel="noreferrer">Resume ↓</a>
-          </div>
+    <header className="hero wrap">
+      <div className="hero-meta"><span><i/> OPEN TO OPPORTUNITIES</span><span>BENGALURU, IN</span></div>
+      <div className="hero-layout">
+        <div className="hero-copy">
+          <p className="kicker">SOFTWARE ENGINEERING / DATA SCIENCE</p>
+          <h1>Madhav<br/>Kumar<span className="period">.</span></h1>
+          <p className="hero-lede">I build software, explore how systems work,<br className="desktop"/> and turn complex problems into usable solutions.</p>
+          <div className="hero-buttons"><a className="solid-button" href="#work">EXPLORE WORK ↘</a><a className="quiet-link" href="https://github.com/yomadhavvvv" target="_blank" rel="noreferrer">GITHUB ↗</a></div>
         </div>
-        <div className="hero-aside">
-          <div className="orbit-card">
-            <div className="orbit-label">CURRENT FOCUS</div>
-            <div className="orbit-graphic"><span className="orbit-ring ring-one"/><span className="orbit-ring ring-two"/><span className="orbit-ring ring-three"/><span className="orbit-core">MK</span><span className="orbit-cross cross-one">+</span><span className="orbit-cross cross-two">+</span></div>
-            <p>Building at the intersection of language models, retrieval and reliable software.</p>
-            <div className="orbit-bottom"><span>FOCUS / 2026</span><span>01 — 04</span></div>
-          </div>
-          <div className="hero-index"><span>SCROLL TO EXPLORE</span><span className="scroll-arrow">↓</span></div>
+        <div className="hero-figure" aria-label="Abstract systems network illustration">
+          <div className="figure-caption">FIG 01 — SYSTEMS</div>
+          <svg viewBox="0 0 420 360" role="img" aria-label="Geometric network diagram">
+            <defs><pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M 28 0 L 0 0 0 28" fill="none" stroke="currentColor" strokeOpacity=".12" strokeWidth="1"/></pattern></defs>
+            <rect width="420" height="360" fill="url(#grid)"/>
+            <path d="M210 42 350 125 350 250 210 322 70 250 70 125Z" fill="none" stroke="currentColor" strokeDasharray="5 7" opacity=".55"/>
+            <path d="M210 80 330 150 330 235 210 300 90 235 90 150Z M210 80V300 M90 150 330 235 M330 150 90 235 M90 150 210 192 330 150 M90 235 210 192 330 235" fill="none" stroke="currentColor" strokeWidth="1.5"/>
+            <g fill="var(--forest)"><circle cx="210" cy="80" r="7"/><circle cx="330" cy="150" r="7"/><circle cx="330" cy="235" r="7"/><circle cx="210" cy="300" r="7"/><circle cx="90" cy="235" r="7"/><circle cx="90" cy="150" r="7"/><circle cx="210" cy="192" r="8"/></g>
+          </svg>
+          <div className="figure-foot">CONNECTED SYSTEMS / RELIABLE SOFTWARE</div>
         </div>
       </div>
-      <div className="hero-foot"><span>PYTHON · FASTAPI · POSTGRESQL</span><span>THOUGHTFUL BY DESIGN</span></div>
-    </section>
+      <div className="hero-rule"><span>PYTHON · FASTAPI · POSTGRESQL · AI SYSTEMS</span><span>SCROLL TO EXPLORE ↓</span></div>
+    </header>
 
-    <section className="intro-section" id="about"><div className="shell intro-grid reveal">
-      <p className="section-label">01 — A LITTLE ABOUT ME</p>
-      <div><h2>Curious about how things work.<br/><span className="muted">Driven to make them work better.</span></h2>
-        <p className="body-copy">I&apos;m pursuing a B.E. in Computer Science and Engineering (Data Science) at B.M.S. College of Engineering. I enjoy building practical AI applications and the backend systems that make them dependable — from retrieval pipelines and recommendation engines to APIs and data workflows.</p>
-        <div className="facts"><div><strong>9.2<span>/10</span></strong><small>ACADEMIC CGPA</small></div><div><strong>2027</strong><small>GRADUATION</small></div><div><strong>02<span>nd</span></strong><small>DSYNC HACKATHON · 50 TEAMS</small></div></div>
+    <section className="work wrap" id="work">
+      <div className="section-head"><div><p className="eyebrow">01 / SELECTED WORK</p><h2>Things I&apos;ve built.</h2></div><p className="section-aside">A selection of engineering work across AI systems, retrieval, backend development and data.</p></div>
+      <div className="featured-project">
+        <a className="architecture-card" href="/projects/clinicarag" aria-label="Open ClinicaRAG case study">
+          <div className="arch-title">CLINICARAG / SYSTEM OVERVIEW</div>
+          <div className="arch-flow"><span>QUERY</span><b/><span>RETRIEVE</span><b/><span>GENERATE</span></div>
+          <div className="arch-knowledge"><i/>KNOWLEDGE BASE</div>
+          <div className="arch-caption">ILLUSTRATIVE RETRIEVAL PIPELINE</div>
+        </a>
+        <div className="featured-copy">
+          <p className="eyebrow">PROJECT 01 / AI SYSTEMS</p><h3>ClinicaRAG</h3>
+          <p>Retrieval-augmented generation for healthcare documents, with hybrid search, streamed answers and clickable citations.</p>
+          <div className="featured-metric">100% RECALL@4 · 45/45 QUESTIONS</div>
+          <a className="explore-link" href="/projects/clinicarag">Explore engineering case study ↗</a>
+          <div className="project-actions"><a href="https://clinica-rag-1011.onrender.com" target="_blank" rel="noreferrer">LIVE DEMO ↗</a><a href="https://github.com/yomadhavvvv/Clinica-RAG" target="_blank" rel="noreferrer">SOURCE ↗</a></div>
+        </div>
       </div>
-    </div></section>
-
-    <section className="work-section shell" id="work">
-      <div className="section-heading reveal"><div><p className="section-label">02 — SELECTED WORK</p><h2>Ideas, made <span className="muted">tangible.</span></h2></div><p className="heading-note">Explore projects across AI engineering, search, machine learning and full-stack development. Select a project to see more.</p></div>
-      <div className="project-list">{projects.map(project => {
-        const expanded = activeProject === project.number;
-        return <article className={`project reveal ${expanded ? "project-expanded" : ""}`} key={project.number}>
-          <div className="project-number">{project.number}</div>
-          <div className="project-main"><p className="project-type">{project.type}</p>
-            <button className="project-title-button" onClick={() => setActiveProject(expanded ? null : project.number)} aria-expanded={expanded}><h3>{project.name}</h3><span className="expand-icon">{expanded ? "−" : "+"}</span></button>
-            <p className="project-description">{project.description}</p>
-            <div className="tags">{project.stack.map(tag => <span key={tag}>{tag}</span>)}</div>
-            <div className={`project-detail ${expanded ? "detail-open" : ""}`} aria-hidden={!expanded}><p>{project.detail}</p></div>
-          </div>
-          <div className="project-side"><div className="project-mark">{project.mark}<span className="mark-corner">↗</span></div><p>{project.metric}</p><button className="more-button" onClick={() => setActiveProject(expanded ? null : project.number)}>{expanded ? "CLOSE DETAILS −" : "EXPLORE PROJECT +"}</button></div>
-        </article>;
-      })}</div>
-      <p className="project-footnote">Project descriptions reflect work listed in my resumes. Source code and demos can be added as repositories are made public.</p>
+      <div className="project-index">{projects.filter(p=>p.slug!=="clinicarag").map(p=><a className="index-row" href={`/projects/${p.slug}`} key={p.slug}><span className="index-no">{p.number}</span><strong>{p.name}</strong><span className="index-type">{p.type} ↗</span></a>)}</div>
     </section>
 
-    <section className="skills-section" id="skills"><div className="shell">
-      <div className="section-heading reveal"><div><p className="section-label">03 — CAPABILITIES</p><h2>Tools of the <span className="muted">trade.</span></h2></div><p className="heading-note">A practical toolkit for shipping thoughtful software, from data and retrieval to APIs and deployment.</p></div>
-      <div className="skill-grid">{skills.map(([title,...items], index) => <div className="skill-group reveal" key={title} style={{transitionDelay:`${index*90}ms`}}><h3><span>0{index+1}</span> {title}</h3><div>{items.map((item,i) => <span className="skill-pill" key={item} style={{transitionDelay:`${i*35}ms`}}>{item}</span>)}</div></div>)}</div>
-    </div></section>
-
-    <section className="education-section shell">
-      <div className="section-label reveal">04 — BACKGROUND</div>
-      <div className="education-row reveal"><div><p className="project-type">2023 — 2027</p><h3>B.M.S. College of Engineering</h3><p className="body-copy">B.E. Computer Science and Engineering (Data Science)</p></div><div className="education-score">9.2 <span>/ 10 CGPA</span></div></div>
-      <div className="education-row reveal"><div><p className="project-type">RECOGNITION</p><h3>Second place · DSYNC Hackathon</h3><p className="body-copy">Placed second among 50 teams at B.M.S. College of Engineering, as a team of two.</p></div><div className="education-score">02<span>ND PLACE</span></div></div>
-      <div className="certs reveal"><span>IBM SkillsBuild — Software Engineering for Web Developers</span><span>freeCodeCamp — Back End Development and APIs</span></div>
+    <section className="about wrap" id="about">
+      <div className="eyebrow">02 / THE PERSON BEHIND THE CODE</div>
+      <div className="about-grid"><h2>Curious<br/>by default.</h2><div><p className="about-lede">Computer Science &amp; Data Science undergraduate.<br/>B.M.S. College of Engineering, Bengaluru.</p><p className="about-body">I enjoy understanding the systems beneath an interface — how data moves, how services communicate, and how intelligent features can be made reliable. My work sits around backend engineering, information retrieval and practical AI applications.</p><div className="about-facts"><span><b>9.2/10</b> CGPA</span><span><b>2027</b> GRADUATION</span><span><b>2ND</b> DSYNC HACKATHON</span></div></div></div>
     </section>
 
-    <section className="contact-section" id="contact"><div className="shell contact-inner reveal">
-      <p className="section-label">05 — HAVE A GOOD PROBLEM?</p><h2>Let&apos;s build<br/>something <span className="lime">meaningful.</span></h2>
-      <button className="contact-email" onClick={copyEmail}>{EMAIL}<span>{copied ? "COPIED ✓" : "COPY EMAIL ↗"}</span></button>
-      <div className="social-links"><a href="https://github.com/yomadhavvvv" target="_blank" rel="noreferrer">GitHub ↗</a><a href="https://www.linkedin.com/in/madhav-kumar-b163a8316" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href={`mailto:${EMAIL}`}>Email ↗</a><a href="/Madhav-Kumar-Resume.pdf" target="_blank" rel="noreferrer">Resume ↓</a></div>
-    </div></section>
-    <footer className="footer shell"><a className="brand" href="#top">MK<span>.</span></a><span>DESIGNED & BUILT WITH INTENTION</span><span>© 2026 MADHAV KUMAR</span><a href="#top">BACK TO TOP ↑</a></footer>
+    <section className="toolkit wrap" id="toolkit">
+      <div className="section-head"><div><p className="eyebrow">03 / ENGINEERING TOOLKIT</p><h2>Tools with purpose.</h2></div><p className="section-aside">Technologies grouped by the work they help me do — not arbitrary proficiency bars.</p></div>
+      <div className="tool-grid">{groups.map(([num,title,...items])=><div className="tool-group" key={title}><h3><span>{num}</span>{title}</h3><div>{items.map(item=><span key={item}>{item}</span>)}</div></div>)}</div>
+    </section>
+
+    <section className="contact" id="contact"><div className="wrap contact-inner"><p className="eyebrow">04 / GET IN TOUCH</p><h2>Let&apos;s build<br/>something useful.</h2><button onClick={copyEmail} className="email-button">{email}<span>{copied?"COPIED ✓":"COPY EMAIL ↗"}</span></button><div className="contact-bottom"><div><a href="https://github.com/yomadhavvvv" target="_blank" rel="noreferrer">GITHUB ↗</a><a href="https://www.linkedin.com/in/madhav-kumar-b163a8316" target="_blank" rel="noreferrer">LINKEDIN ↗</a><a href={`mailto:${email}`}>EMAIL ↗</a></div><span>© 2026 MADHAV KUMAR</span></div></div></section>
+    <footer className="footer wrap"><a className="wordmark" href="#top">MK<span>°</span></a><span>DESIGN → IMPLEMENT → ITERATE</span><button onClick={()=>setPalette(true)}>COMMAND MENU <kbd>CTRL K</kbd></button></footer>
+
+    {palette && <div className="palette-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setPalette(false);}}><div className="palette" role="dialog" aria-modal="true" aria-label="Command menu"><div className="palette-input"><span>⌕</span><input autoFocus placeholder="Search pages and actions..." value={query} onChange={e=>setQuery(e.target.value)}/><kbd>ESC</kbd></div>{commands.length?commands.map(c=><a href={c.href} key={c.label} onClick={()=>setPalette(false)}><span>{c.label}</span><small>{c.meta}</small></a>):<p className="no-results">No matching commands.</p>}<div className="palette-foot">NAVIGATE YOUR PORTFOLIO · ENTER TO OPEN</div></div></div>}
   </main>;
 }

@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Madhav Kumar — Portfolio
 
-## Getting Started
+A complete standalone Next.js portfolio project.
 
-First, run the development server:
+## Run locally
+
+1. Install Node.js (LTS recommended).
+2. Extract this ZIP.
+3. Open the extracted `madhav-portfolio-complete` folder in VS Code.
+4. Open Terminal → New Terminal. Confirm the terminal path is the project root (the folder containing `package.json`).
+5. Run:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+6. Visit http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Build check
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+```
 
-## Learn More
+## Deploy to Vercel
 
-To learn more about Next.js, take a look at the following resources:
+1. Create a new GitHub repository, for example `madhav-portfolio-v2`.
+2. In this extracted folder, run:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+git init
+git add .
+git commit -m "Build editorial portfolio"
+git branch -M main
+git remote add origin https://github.com/YOUR_GITHUB_USERNAME/madhav-portfolio-v2.git
+git push -u origin main
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+3. Import that repository at https://vercel.com/new.
+4. Vercel should detect Next.js automatically. Keep the root directory as `./`.
+5. Click Deploy.
 
-## Deploy on Vercel
+## Project content
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+ClinicaRAG details and metrics are based on the supplied project description. Other project pages use the details previously provided for the portfolio. Replace or extend them when you have implementation evidence, screenshots, and repository URLs.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Personal photo / resume
+
+No portrait or resume PDF is included in this archive. Add your real portrait to `public/portrait.jpg` if you want to use one. Add your latest resume as `public/Madhav-Kumar-Resume.pdf` before creating a resume download link.
