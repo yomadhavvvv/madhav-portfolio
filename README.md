@@ -47,4 +47,4 @@ ClinicaRAG details and metrics are based on the supplied project description. Ot
 
 ## Personal photo / resume
 
-No portrait or resume PDF is included in this archive. Add your real portrait to `public/portrait.jpg` if you want to use one. Add your latest resume as `public/Madhav-Kumar-Resume.pdf` before creating a resume download link.
+The archive includes `public/Resume.pdf`. Keep this exact capitalization because deployment paths are case-sensitive. Replace it with your latest resume when needed.
