@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 export default function ThemeToggle() {
   const [theme, setTheme] = useState<"paper" | "ink">("paper");
   useEffect(() => {
-    const saved = window.localStorage.getItem("madhav-theme");
+    let saved: string | null = null;
+    try { saved = window.localStorage.getItem("madhav-theme"); } catch {}
     const initial = saved === "ink" ? "ink" : "paper";
     setTheme(initial);
     document.documentElement.dataset.theme = initial;
@@ -14,7 +15,7 @@ export default function ThemeToggle() {
     const next = theme === "paper" ? "ink" : "paper";
     setTheme(next);
     document.documentElement.dataset.theme = next;
-    window.localStorage.setItem("madhav-theme", next);
+    try { window.localStorage.setItem("madhav-theme", next); } catch {}
   }
   return <button className="theme-toggle" type="button" aria-label={theme === "paper" ? "Switch to ink mode" : "Switch to paper mode"} title={theme === "paper" ? "Switch to ink mode" : "Switch to paper mode"} onClick={toggle}>
     <span className={`theme-glyph ${theme === "paper" ? "is-sun" : "is-moon"}`} aria-hidden="true">
