@@ -1,0 +1,20 @@
+MADHAV PORTFOLIO — ANIMATED MASTER
+
+This is the complete Next.js project. Keep your existing Git repository as the primary working copy.
+
+Highlights in this version:
+- Hand-drawn SVG doodle icons in the navigation.
+- Staggered, spring-like letter wobble and doodle stroke/rotation animation on hover and keyboard focus.
+- Navigation wording: WORK / STACK / ABOUT / CONTACT.
+- Circular sun/moon theme switch: sun for Paper mode, moon for Ink mode.
+- Theme choice is saved in localStorage and is available on the homepage and project case-study pages.
+- Resume link points to /Resume.pdf and opens in a new tab. Keep the file name capitalization exactly as shown.
+
+To update your existing project:
+1. Extract this ZIP.
+2. Copy the contents of the inner madhav-portfolio-complete folder into your existing project folder, replacing matching files.
+3. Do not delete your existing .git folder.
+4. Run npm install, then npm run dev to test locally.
+5. If the site looks correct, run git add ., git commit -m "Refine portfolio interactions and theme toggle", and git push origin main.
+
+Your Vercel project should continue deploying from the same GitHub repository.
