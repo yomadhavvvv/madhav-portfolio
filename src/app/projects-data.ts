@@ -21,8 +21,8 @@ export const projects: Project[] = [
       "pgvector",
       "Docker"
     ],
-    "metric": "100% Recall@4 · 45/45 labeled questions",
-    "github": "https://github.com/yomadhavvvv/Clinica-RAG",
+    "metric": "100% Top-4 evidence coverage · 45/45 questions",
+    "github": "https://github.com/yomadhavvvv/Clinica-RAG/tree/deploy/zero-cost",
     "demo": "https://clinica-rag-1011.onrender.com",
     "detail": "ClinicaRAG combines semantic and lexical retrieval to make document-grounded question answering more dependable. It uses MiniLM embeddings with pgvector cosine similarity and PostgreSQL full-text search, alongside document-scoped retrieval and an evidence check that declines unsupported questions.",
     "problem": "Healthcare documents can be lengthy, inconsistent and difficult to search manually. A useful assistant needs to retrieve relevant evidence and make it easy to verify where an answer came from.",
@@ -64,7 +64,7 @@ export const projects: Project[] = [
     ],
     "evaluation": [
       [
-        "Recall@4",
+        "Top-4 evidence coverage",
         "45 / 45 labeled questions",
         "100%"
       ],
@@ -75,7 +75,7 @@ export const projects: Project[] = [
       ],
       [
         "Automated tests",
-        "160 tests",
+        "164 reported tests",
         "Frontend and backend"
       ]
     ],
@@ -83,8 +83,111 @@ export const projects: Project[] = [
     "future": "Further work could expand the benchmark set, evaluate retrieval latency under larger document collections, and improve OCR handling for varied scan quality."
   },
 {
+  "slug": "flowguard",
+  "number": "02",
+  "name": "FlowGuard",
+  "type": "AIOPS / BACKEND SYSTEMS",
+  "short": "API observability, anomaly detection and evidence-based root cause analysis.",
+  "description": "An AI-powered observability platform that detects abnormal API behavior, classifies failures and ranks likely root causes from distributed HTTP traces.",
+  "stack": [
+    "Python",
+    "FastAPI",
+    "React",
+    "TypeScript",
+    "PostgreSQL",
+    "XGBoost",
+    "scikit-learn",
+    "OpenTelemetry JSON adapter",
+    "Docker",
+    "GitHub Actions"
+  ],
+  "metric": "0.930 anomaly F1 · 90% Top-3 root cause localization",
+  "github": "https://github.com/yomadhavvvv/FlowGuard",
+  "demo": "https://flowguard-portfolio.vercel.app/",
+  "detail": "FlowGuard combines service-window telemetry, robust statistical anomaly detection, XGBoost failure classification and trace-linked evidence ranking. The local Docker application supports bounded fault experiments and automatic recovery verification. The public demo is a static interactive replay of recorded telemetry, not live inference.",
+  "problem": "Distributed API failures can propagate across services, making the most visibly affected service different from the probable origin. Engineers need to distinguish local errors and latency from downstream effects.",
+  "architecture": [
+    [
+      "INGEST",
+      "HTTP spans and telemetry"
+    ],
+    [
+      "ANALYZE",
+      "Service windows · MAD detector"
+    ],
+    [
+      "CLASSIFY",
+      "XGBoost · 15 features"
+    ],
+    [
+      "INVESTIGATE",
+      "Evidence ranking · trace links"
+    ]
+  ],
+  "decisions": [
+    [
+      "Robust anomaly detection",
+      "Selected a median absolute deviation detector on validation data after comparing fixed, adaptive, EWMA and Isolation Forest baselines."
+    ],
+    [
+      "Failure classification",
+      "XGBoost classifies known failure patterns using 15 selected telemetry features; low-confidence and selected novel client errors can trigger abstention."
+    ],
+    [
+      "Evidence-based localization",
+      "Ranks candidates using matched local non-502 errors, peer-relative exclusive latency and rate-adjusted exclusive latency. The score is not a causal probability."
+    ],
+    [
+      "Explainable investigations",
+      "Feature replacement measures changes in leading-class probability; trace evidence supports inspection without claiming proof of causation."
+    ],
+    [
+      "Controlled experiments",
+      "The private checkout lab bounds fault duration and verifies recovery with observed healthy windows."
+    ],
+    [
+      "Deployment and testing",
+      "FastAPI, PostgreSQL, React and an independent analysis worker run with Docker Compose. GitHub Actions verifies the application; the public replay is static."
+    ]
+  ],
+  "evaluation": [
+    [
+      "Anomaly F1",
+      "0.617 → 0.930",
+      "Same 40 fresh controlled runs"
+    ],
+    [
+      "False-positive rate",
+      "34.7% → 1.2%",
+      "Paired final detector comparison"
+    ],
+    [
+      "Known-class macro F1",
+      "0.989",
+      "Before abstention; 89 known root windows"
+    ],
+    [
+      "Top-1 root cause",
+      "32 / 40",
+      "80% on first fault windows"
+    ],
+    [
+      "Top-3 root cause",
+      "36 / 40",
+      "90%; unchanged from historical policy"
+    ],
+    [
+      "Measured HTTP spans",
+      "41,849",
+      "Across 240 controlled runs and five captures"
+    ]
+  ],
+  "tradeoffs": "The transparent MAD detector and evidence ranker performed well on the controlled checkout topology, but external generalization remains unverified. Ranking is a hypothesis, not proof of causation. Standalone logs and metrics do not independently trigger the trace-driven detector. The deployment uses one analysis worker.",
+  "future": "Evaluate transfer to additional instrumented applications, expand independent failure cases and test production-scale ingestion and worker reliability."
+},
+{
     "slug": "job-matching-ranking",
-    "number": "02",
+    "number": "03",
     "name": "Job Matching & Ranking Engine",
     "type": "RECOMMENDATION / SEARCH",
     "short": "Two-stage job retrieval and personalized ranking.",
@@ -150,7 +253,7 @@ export const projects: Project[] = [
   },
 {
     "slug": "semantic-job-search",
-    "number": "03",
+    "number": "04",
     "name": "Semantic Job Search Platform",
     "type": "INFORMATION RETRIEVAL / DATA",
     "short": "Hybrid BM25 and vector search over a continuously updated jobs index.",
@@ -211,7 +314,7 @@ export const projects: Project[] = [
   },
 {
     "slug": "fraud-detection",
-    "number": "04",
+    "number": "05",
     "name": "Explainable Fraud Detection",
     "type": "MACHINE LEARNING",
     "short": "Fraud classification designed for class imbalance with SHAP explanations.",
@@ -272,7 +375,7 @@ export const projects: Project[] = [
   },
 {
     "slug": "dsa-revision-scheduler",
-    "number": "05",
+    "number": "06",
     "name": "DSA Revision Scheduler",
     "type": "FULL-STACK / PRODUCTIVITY",
     "short": "A spaced-repetition learning tool for scheduling solved problems.",

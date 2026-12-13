@@ -38,6 +38,7 @@ export default async function ProjectCaseStudy({ params }: { params: Promise<{ s
   if (!project) notFound();
 
   const isClinica = project.slug === "clinicarag";
+  const isFlowGuard = project.slug === "flowguard";
   const summary = isClinica
     ? [
         ["Role", "Full-stack / AI engineering"],
@@ -45,7 +46,12 @@ export default async function ProjectCaseStudy({ params }: { params: Promise<{ s
         ["Core idea", "Document-bounded answers with citations"],
         ["Interaction", "Streaming responses and evidence links"],
       ]
-    : [
+    : isFlowGuard ? [
+        ["Role", "Full-stack / ML engineering"],
+        ["Deployment", "Docker locally · Vercel replay"],
+        ["Core idea", "Trace-driven incident investigation"],
+        ["Evaluation", "40 fresh controlled checkout runs"],
+      ] : [
         ["Project type", project.type],
         ["Outcome", project.metric],
         ["Stack", project.stack.slice(0, 4).join(" · ")],
@@ -69,7 +75,7 @@ export default async function ProjectCaseStudy({ params }: { params: Promise<{ s
             <div className="case-actions">
               {project.demo && (
                 <a className="solid-button" href={project.demo} target="_blank" rel="noreferrer">
-                  Open live demo ↗
+                  {isFlowGuard ? "Open interactive replay ↗" : "Open live demo ↗"}
                 </a>
               )}
               {project.github && (
@@ -112,6 +118,19 @@ export default async function ProjectCaseStudy({ params }: { params: Promise<{ s
                 sizes="(max-width: 760px) 90vw, 1000px"
               />
               <figcaption>Live ClinicaRAG sign-in and product introduction screen.</figcaption>
+            </figure>
+          </section>
+        )}
+
+        {isFlowGuard && (
+          <section className="case-shot-section">
+            <div className="section-head case-section-head">
+              <div><p className="eyebrow">Product</p><h2>Application interface.</h2></div>
+              <p className="section-aside">Measured HTTP traffic, service dependencies and investigated incidents.</p>
+            </div>
+            <figure className="case-shot-card editorial-shot">
+              <Image src="/flowguard-overview.png" alt="FlowGuard dashboard showing request metrics and service graph." width={1440} height={1163} sizes="(max-width: 760px) 90vw, 1000px" />
+              <figcaption>FlowGuard dashboard. The hosted demo replays recorded telemetry.</figcaption>
             </figure>
           </section>
         )}
@@ -208,7 +227,12 @@ export default async function ProjectCaseStudy({ params }: { params: Promise<{ s
           </div>
           {isClinica && (
             <p className="case-prose note-prose">
-              Recall@4 refers to whether the expected evidence appeared within the first four retrieved passages for the labeled benchmark. The QA checks cover answer quality, citation behavior and refusal behavior.
+              Top-4 evidence coverage measures whether all annotated expected facts appeared across the first four retrieved passages for 45 answerable questions in two local suites; it is not answer accuracy. The QA checks cover answer quality, citation behavior and refusal behavior.
+            </p>
+          )}
+          {isFlowGuard && (
+            <p className="case-prose note-prose">
+              These results are from controlled checkout workloads, not production traffic. Both policies scored the same frozen final observations. See the <a className="quiet-link" href="https://github.com/yomadhavvvv/FlowGuard/blob/main/docs/v3_evaluation.md" target="_blank" rel="noreferrer">evaluation report ↗</a> for baselines, denominators and limitations.
             </p>
           )}
         </section>

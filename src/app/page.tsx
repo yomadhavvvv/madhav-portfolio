@@ -13,15 +13,16 @@ const groups = [
   ["01", "Languages", "Python", "TypeScript", "JavaScript", "SQL", "Java", "C / C++"],
   ["02", "Frontend & full-stack", "React", "Next.js", "HTML", "CSS"],
   ["03", "Backend & databases", "FastAPI", "REST APIs", "PostgreSQL", "Pydantic", "Celery", "JWT"],
-  ["04", "Engineering tools", "Git", "GitHub Actions", "Docker", "pytest", "Linux"],
-  ["05", "AI & data", "scikit-learn", "RAG", "Embeddings", "pgvector", "BM25", "Reranking", "LLM evaluation"],
+  ["04", "Engineering tools", "Git", "GitHub Actions", "Docker", "pytest", "Linux", "OpenTelemetry", "Distributed tracing"],
+  ["05", "AI & data", "scikit-learn", "RAG", "Embeddings", "pgvector", "BM25", "Reranking", "LLM evaluation", "XGBoost", "Anomaly detection"],
   ["06", "Problem solving", "Data structures", "Algorithms", "Spaced repetition"],
 ];
 
 export default function Home() {
   const [copied, setCopied] = useState(false);
   const featured = projects[0];
-  const rest = projects.slice(1);
+  const flowguard = projects.find((project) => project.slug === "flowguard")!;
+  const rest = projects.filter((project) => project.slug !== featured.slug && project.slug !== flowguard.slug);
 
   async function copyEmail() {
     try {
@@ -102,6 +103,25 @@ export default function Home() {
               <Image src="/clinicarag-login.webp" alt="ClinicaRAG live sign-in screen, with a sample citation and instructions for uploading documents." width={1383} height={768} sizes="(max-width: 760px) 90vw, 55vw" />
             </Link>
             <figcaption>ClinicaRAG / Live application · Sign-in screen</figcaption>
+          </figure>
+        </article>
+        <article className="hero-featured-band">
+          <div className="hero-featured-copy">
+            <p className="eyebrow">{flowguard.number} / Featured project</p>
+            <h3>{flowguard.name}</h3>
+            <p>{flowguard.description}</p>
+            <div className="hero-featured-meta">{flowguard.metric}</div>
+            <div className="feature-links">
+              <Link href={`/projects/${flowguard.slug}`}>Case study ↗</Link>
+              {flowguard.demo && <a href={flowguard.demo} target="_blank" rel="noopener noreferrer">Interactive replay ↗</a>}
+              {flowguard.github && <a href={flowguard.github} target="_blank" rel="noopener noreferrer">Source ↗</a>}
+            </div>
+          </div>
+          <figure className="feature-figure">
+            <Link className="hero-featured-shot" href={`/projects/${flowguard.slug}`} aria-label="Read the FlowGuard case study">
+              <Image src="/flowguard-overview.png" alt="FlowGuard dashboard with measured HTTP requests, latency, service dependencies and incidents." width={1440} height={1163} sizes="(max-width: 760px) 90vw, 55vw" />
+            </Link>
+            <figcaption>FlowGuard / Recorded checkout telemetry</figcaption>
           </figure>
         </article>
         <div className="project-index magazine">
